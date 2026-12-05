@@ -1,6 +1,14 @@
-# Dev Divyendh Dhinakaran — Portfolio
+# Hi, I’m Dev Divyendh Dhinakaran
 
-The site is built with Astro, TypeScript, CSS, and Motion. It offers espresso and ivory palettes with a theme picker on the homepage and project case studies. The homepage uses layered photography and a scroll-linked portrait reveal between the opening and Meet Dev. The project image reveals replay as visitors scroll away and back. Section motion follows the visitor’s reduced-motion setting. Experience rows and project cards respond to hover, and the five diagrams animate on first view. Case study links use native view transitions where supported. The Enterprise Knowledge and Analytics Agent walkthrough uses scripted examples from the project’s synthetic dataset.
+I’m a software engineer focused on generative AI and agentic systems. I build agents that can find evidence, use tools with the right permissions, and ask for help when they need it. This repository hosts my personal profile and portfolio.
+
+[Visit my portfolio](https://dev-divyendh.github.io/portfolio/) · [GitHub profile](https://github.com/Dev-Divyendh) · [LinkedIn](https://www.linkedin.com/in/dev-divyendh-dhinakaran)
+
+## What’s on the site
+
+You’ll find my experience, education, AI and software engineering toolkit, edge-inference research, and résumé. The featured case studies cover an enterprise knowledge agent, search ranking, transaction-risk monitoring, a containerized microservice, and machine unlearning.
+
+I built the site with Astro, TypeScript, CSS, and Motion. It includes light and dark themes, scroll-linked transitions, and an interactive walkthrough of the knowledge agent using examples from its synthetic dataset. Animations respect the visitor’s reduced-motion setting.
 
 ## Develop locally
 
@@ -33,7 +41,7 @@ The portfolio uses the supplied portrait and four illustrative photographs creat
 
 The site uses `https://dev-divyendh.github.io/portfolio/`. Select **GitHub Actions** under **Settings → Pages → Build and deployment** in `Dev-Divyendh/portfolio`. The workflow builds pull requests and publishes changes pushed to `main`. You can also run **Build and deploy portfolio** from the Actions tab.
 
-Before each deployment, the workflow fetches Dev Divyendh’s public repository metadata for **More Projects**. The scheduled run starts at minute 17 each hour. Featured projects and the four hand-edited archive entries are maintained in `src/data/projects.ts`. Local builds use those entries and work offline. A failed refresh leaves the last published version in place.
+Before each deployment, the workflow fetches my public repository metadata for **More Projects**. The scheduled run starts at minute 17 each hour. Featured projects and the four hand-edited archive entries are maintained in `src/data/projects.ts`. Local builds use those entries and work offline. A failed refresh leaves the last published version in place.
 
 GitHub can pause scheduled workflows after 60 days of inactivity in a public repository. Re-enable the workflow from the Actions tab if GitHub pauses it.
 
