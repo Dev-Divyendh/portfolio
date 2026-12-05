@@ -1,0 +1,130 @@
+---
+import '@fontsource-variable/manrope';
+import '@fontsource-variable/space-grotesk';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#211813" />
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" type="image/png" href={`${base}favicon.png`} />
+    <title>{title}</title>
+    <script is:inline>
+      (() => {
+        const storageKey = 'dev-divyendh-portfolio-theme';
+        const root = document.documentElement;
+        const offline = location.protocol === 'file:';
+        const asTheme = (value) => value === 'light' || value === 'dark' ? value : null;
+
+        function savedTheme() {
+          try { return asTheme(localStorage.getItem(storageKey)); } catch { return null; }
+        }
+
+        const localTheme = offline ? asTheme(new URLSearchParams(location.search).get('theme')) : null;
+        let theme = localTheme ?? savedTheme() ?? 'dark';
+
+        function applyPalette() {
+          root.dataset.theme = theme;
+          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#fbf4e9' : '#211813');
+        }
+
+        applyPalette();
+
+        document.addEventListener('DOMContentLoaded', () => {
+          const toggles = [...document.querySelectorAll('[data-theme-toggle]')];
+
+          function updateControls() {
+            const next = theme === 'light' ? 'dark' : 'light';
+            for (const button of toggles) {
+              const action = `Switch to ${next} theme`;
+              button.setAttribute('aria-label', action);
+              button.title = action;
+              button.querySelector('[data-theme-label]').textContent = next === 'light' ? 'Light' : 'Dark';
+              button.hidden = false;
+            }
+
+            if (!offline) return;
+            // File URLs can have separate storage for each page. Carry the choice in case-study links.
+            for (const link of document.querySelectorAll('a[href]')) {
+              const href = link.getAttribute('href');
+              if (!href || href.startsWith('#')) continue;
+              const target = new URL(href, location.href);
+              if (target.protocol === 'file:' && target.pathname.endsWith('.html')) {
+                target.searchParams.set('theme', theme);
+                link.href = target.href;
+              }
+            }
+          }
+
+          updateControls();
+          for (const button of toggles) button.addEventListener('click', () => {
+            theme = theme === 'light' ? 'dark' : 'light';
+            applyPalette();
+            updateControls();
+            try { localStorage.setItem(storageKey, theme); } catch {}
+
+            if (offline) {
+              const current = new URL(location.href);
+              current.searchParams.set('theme', theme);
+              try { history.replaceState(history.state, '', current); } catch {}
+            }
+          });
+
+          if (!offline) {
+            window.addEventListener('pageshow', (event) => {
+              if (!event.persisted) return;
+              theme = savedTheme() ?? theme;
+              applyPalette();
+              updateControls();
+            });
+          }
+        }, { once: true });
+      })();
+    </script>
+    <script is:inline>
+      if ('IntersectionObserver' in window) {
+        document.addEventListener('DOMContentLoaded', () => {
+          const motionPreference = matchMedia('(prefers-reduced-motion: no-preference)');
+          const observer = new IntersectionObserver((entries) => {
+            if (!motionPreference.matches) return;
+            for (const { target, intersectionRatio } of entries) {
+              if (intersectionRatio < .12) continue;
+              target.setAttribute('data-in-view', '');
+              observer.unobserve(target);
+            }
+          }, { threshold: .12 });
+
+          function updateMotion() {
+            observer.disconnect();
+            if (motionPreference.matches) {
+              document.querySelectorAll('[data-motion]:not([data-in-view])')
+                .forEach((target) => observer.observe(target));
+            }
+          }
+
+          motionPreference.addEventListener?.('change', updateMotion);
+          updateMotion();
+        }, { once: true });
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <slot />
+  </body>
+</html>

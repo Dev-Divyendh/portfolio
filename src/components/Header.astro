@@ -1,0 +1,104 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+
+const links = [
+  ['Meet Dev', 'about'],
+  ['Education', 'education'],
+  ['Toolkit', 'skills'],
+  ['Work', 'experience'],
+  ['Projects', 'projects'],
+  ['Research', 'research'],
+  ['Contact', 'contact'],
+];
+---
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true">D</span> Dev Divyendh</a>
+    <nav class="desktop-nav" aria-label="Site sections">
+      {links.map(([label, id]) => <a href={`#${id}`} data-section-link>{label}</a>)}
+    </nav>
+    <div class="header-tools">
+      <ThemeToggle />
+      <details class="mobile-menu" data-mobile-menu>
+        <summary>Sections</summary>
+        <nav aria-label="Site sections">
+          {links.map(([label, id]) => <a href={`#${id}`} data-section-link>{label}</a>)}
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+<script>
+  const sectionLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-section-link]')];
+  const sectionIds = [...new Set(sectionLinks.map((link) => link.hash.slice(1)))];
+  const targets = sectionIds.map((id) => document.getElementById(id)).filter((item): item is HTMLElement => Boolean(item));
+  const menu = document.querySelector<HTMLDetailsElement>('[data-mobile-menu]');
+
+  let active: string | undefined;
+  let scheduled = false;
+
+  function markSection() {
+    scheduled = false;
+    const threshold = Math.min(210, innerHeight * .34);
+    const atPageEnd = scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 3;
+    const current = atPageEnd
+      ? targets.at(-1)?.id
+      : targets.findLast((element) => element.getBoundingClientRect().top <= threshold)?.id;
+
+    if (current === active) return;
+    sectionLinks.forEach((link) => {
+      if (link.hash.slice(1) === current) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+    active = current;
+  }
+
+  function scheduleMark() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(markSection);
+  }
+
+  addEventListener('scroll', scheduleMark, { passive: true });
+  addEventListener('resize', scheduleMark);
+  if (menu) {
+    menu.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => { menu.open = false; }));
+    menu.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !menu.open) return;
+      menu.open = false;
+      menu.querySelector('summary')?.focus();
+    });
+  }
+  markSection();
+</script>
+<style>
+  .site-header { position: sticky; top: 0; z-index: 4; border-bottom: 1px solid var(--header-line); background: var(--header-bg); }
+  .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: calc(var(--index-height) - 1px); }
+  .header-tools { display: flex; align-items: center; gap: .52rem; }
+  .brand { display: inline-flex; gap: .65rem; align-items: center; font: 640 1.04rem/1 var(--display); letter-spacing: -.035em; text-decoration: none; flex: none; }
+  .brand-mark { display: grid; place-items: center; width: 1.78rem; aspect-ratio: 1; border: 1px solid var(--control-line); border-radius: .26rem; color: var(--accent); font-size: .9rem; }
+  .desktop-nav { display: flex; align-items: center; gap: clamp(.65rem, 1.5vw, 1.62rem); }
+  nav a { color: var(--muted); font-size: .875rem; font-weight: 690; text-decoration: none; white-space: nowrap; position: relative; transition: color .2s; }
+  nav a:hover, nav a[aria-current] { color: var(--accent); }
+  .desktop-nav a::after { content: ''; position: absolute; height: 2px; background: currentColor; inset: auto 0 -.34rem; transform: scaleX(0); transform-origin: left; transition: transform .24s var(--motion-ease); }
+  .desktop-nav a:is(:hover, :focus-visible, [aria-current])::after { transform: scaleX(1); }
+  .mobile-menu { display: none; position: relative; }
+  .mobile-menu summary { cursor: pointer; border: 1px solid var(--control-line); border-radius: .3rem; padding: .32rem .65rem; font-size: .9rem; font-weight: 750; }
+  .mobile-menu nav { display: grid; grid-template-columns: 1fr 1fr; position: absolute; top: calc(100% + .6rem); right: 0; width: min(17rem, calc(100vw - 2 * var(--gutter))); padding: .5rem; background: var(--surface); border: 1px solid var(--line); border-radius: .45rem; box-shadow: 0 12px 30px #0006; }
+  .mobile-menu nav a { padding: .52rem .48rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .mobile-menu[open] nav { animation: index-entrance .24s var(--motion-ease) both; }
+    @keyframes index-entrance {
+      from { opacity: .55; transform: translateY(-.22rem); }
+      to { opacity: 1; transform: none; }
+    }
+  }
+  @media (max-width: 920px) {
+    .header-inner { gap: .7rem; }
+    .desktop-nav { display: none; }
+    .mobile-menu { display: block; }
+  }
+  @media (max-width: 370px) {
+    .brand { gap: .38rem; font-size: .9rem; }
+  }
+</style>

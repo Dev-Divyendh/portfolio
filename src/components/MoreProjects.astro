@@ -1,0 +1,132 @@
+---
+import { readGithubProjects } from '../data/github-projects';
+import { moreProjects, projects } from '../data/projects';
+import { profile } from '../data/profile';
+
+const githubProjects = await readGithubProjects([...projects, ...moreProjects].map(({ repository }) => repository));
+---
+
+<section class="more" aria-labelledby="more-projects" data-scene-frame>
+  <div class="more-head" data-scene-content>
+    <h3 id="more-projects">More projects</h3>
+    <a href={`${profile.github}?tab=repositories`}>Browse GitHub</a>
+  </div>
+  <ul data-scene-content>
+    {moreProjects.map((project) => (
+      <li>
+        <a href={project.repository}>{project.title}</a>
+        <p>{project.description}</p>
+      </li>
+    ))}
+  </ul>
+  {githubProjects.length > 0 && (
+    <details class="github-projects" data-scene-content>
+      <summary>Other public repositories</summary>
+      <ul>
+        {githubProjects.map((project) => (
+          <li>
+            <a href={project.repository}>{project.title}</a>
+            {project.description && <p>{project.description}</p>}
+          </li>
+        ))}
+      </ul>
+    </details>
+  )}
+</section>
+
+<style>
+  .more {
+    --archive-accent: var(--rust, #994e32);
+    padding: clamp(1.25rem, 4vw, 3.65rem);
+    margin-top: clamp(2.2rem, 6.4vw, 5.5rem);
+    color: var(--ink, #241914);
+    color-scheme: light;
+    border-top: .25rem solid var(--archive-accent);
+    background: var(--paper, #f3e9dc);
+  }
+
+  .more-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .25rem 1.5rem;
+    margin-bottom: .85rem;
+  }
+
+  h3 {
+    font-family: var(--editorial, Georgia, serif);
+    font-size: clamp(2.3rem, 4.8vw, 4.3rem);
+    font-weight: 520;
+    letter-spacing: -.052em;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--archive-accent);
+    text-underline-offset: .25em;
+  }
+
+  a:hover { text-decoration-thickness: 2px; }
+  a:focus-visible { outline-color: var(--archive-accent); }
+  .more-head a { font-size: .95rem; font-weight: 700; }
+
+  ul {
+    --scene-delay: .07s;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--paper-line, #d9c6b4);
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr);
+    align-items: baseline;
+    gap: .28rem clamp(1rem, 4vw, 3.8rem);
+    padding: .54rem 0;
+    border-bottom: 1px solid var(--paper-line, #d9c6b4);
+  }
+
+  li a {
+    justify-self: start;
+    color: var(--ink, #241914);
+    font-weight: 750;
+    line-height: 1.35;
+  }
+
+  li p {
+    margin: 0;
+    color: var(--paper-muted, #59473a);
+    font-size: .95rem;
+    line-height: 1.52;
+  }
+
+  .github-projects {
+    --scene-delay: .13s;
+    margin-top: 1.15rem;
+    border-bottom: 1px solid var(--paper-line, #d9c6b4);
+  }
+
+  .github-projects summary {
+    min-height: 2.75rem;
+    padding-block: .45rem;
+    color: var(--archive-accent);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .github-projects summary:focus-visible { outline-color: var(--archive-accent); }
+  .github-projects li:last-child { border-bottom: 0; }
+  .github-projects li a { overflow-wrap: anywhere; }
+
+  @media (max-width: 42rem) {
+    li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      padding-bottom: .79rem;
+    }
+  }
+</style>

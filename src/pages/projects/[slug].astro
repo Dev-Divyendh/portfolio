@@ -1,0 +1,384 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectVisual from '../../components/ProjectVisual.astro';
+import Workflow from '../../components/Workflow.astro';
+import ThemeToggle from '../../components/ThemeToggle.astro';
+import { projects } from '../../data/projects';
+
+interface Props {
+  project: (typeof projects)[number];
+}
+
+export function getStaticPaths() {
+  return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+
+const { project } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const projectIndex = projects.findIndex(({ slug }) => slug === project.slug);
+const nextProject = projects[projectIndex + 1];
+const enterprise = project.slug === 'enterprise-knowledge-analytics-agent';
+const search = project.slug === 'intelligent-search-ranking-platform';
+const risk = project.slug === 'transaction-risk-ml-platform';
+const casePhotos: Partial<Record<string, string>> = {
+  'enterprise-knowledge-analytics-agent': 'editorial-agent.webp',
+  'intelligent-search-ranking-platform': 'editorial-search.webp',
+  'transaction-risk-ml-platform': 'editorial-risk.webp',
+};
+const casePhoto = casePhotos[project.slug];
+
+const retrievalMethods = ['Lexical (BM25)', 'Dense retrieval', 'Hybrid (RRF)', 'MiniLM rerank'];
+const queryExamples = [
+  {
+    name: 'Exact SKU',
+    query: 'AU-04-01',
+    ranks: ['1', 'Outside top 100', '2', '27'],
+    note: 'Lexical retrieval put the exact SKU first. The hybrid method put it second after a tie, and the reranker moved it outside the ten results served by the API.',
+  },
+  {
+    name: 'Paraphrased query',
+    query: 'make yesterday’s dinner last in the fridge',
+    ranks: ['No hits', '1', '1', '1'],
+    note: 'Lexical search returned no results. Dense retrieval, hybrid search, and the reranker all put the same relevant food container first.',
+  },
+];
+
+const monitoringExamples = [
+  {
+    name: 'Before labels arrive',
+    description: 'The monitoring report can check data quality, feature and score drift, and changes in alert rates before there are labeled outcomes.',
+  },
+  {
+    name: 'With partial label coverage',
+    description: 'At replay second 240,000, all 56,963 reference labels and 19,669 of 56,962 later labels had matured. The report evaluates available outcomes and shows label coverage with the results.',
+    metrics: [{ label: 'Later labels available', value: '34.53%' }],
+  },
+  {
+    name: 'After labels mature',
+    description: 'By replay second 259,200, both cohorts were fully labeled. Later average precision rose from 0.7708 to 0.7953, while assumed cost per 10,000 transactions rose from 59.69 to 77.42. That increase crossed the project’s 25% investigation threshold.',
+    metrics: [
+      { label: 'Later labels available', value: '100%' },
+      { label: 'Later alert precision', value: '78.38%' },
+      { label: 'Later fraud recall', value: '77.33%' },
+      { label: 'Change in assumed cost', value: '+29.71%' },
+    ],
+  },
+];
+---
+
+<Base title={`${project.title} | Dev Divyendh Dhinakaran`} description={project.description}>
+  <main id="main" class="case-study" tabindex="-1">
+    <nav class="case-nav" aria-label="Project links">
+      <a href={`${base}/#project-${project.slug}`}>Back to project gallery</a>
+      <div class="case-nav-actions">
+        <a href={project.repository}>View source on GitHub</a>
+        <ThemeToggle />
+      </div>
+    </nav>
+    <header class="case-header">
+      <p class="category">{project.category}</p>
+      <h1 style={`view-transition-name: project-${project.slug}`}>{project.title}</h1>
+      <p class="question">{project.question}</p>
+      <p class="intro" data-motion="section">{project.description}</p>
+      <ul class="tools" aria-label="Tools used">
+        {project.tools.map((tool) => <li>{tool}</li>)}
+      </ul>
+    </header>
+    {casePhoto && (
+      <div class="case-photo">
+        <img src={`${base}/images/${casePhoto}`} alt="" width="1440" height="960" decoding="async" />
+      </div>
+    )}
+    <div class="case-feature">
+      {enterprise ? <Workflow /> : <ProjectVisual slug={project.slug} />}
+    </div>
+    <div class="case-body">
+      <section aria-labelledby="approach-heading" data-motion="section">
+        <h2 id="approach-heading">How I built it</h2>
+        {project.approach.map((step) => <p>{step}</p>)}
+      </section>
+      {search && (
+        <section aria-labelledby="query-heading">
+          <h2 id="query-heading">Compare two queries</h2>
+          <p>Two queries from the OpenSearch benchmark show the rank of the first relevant result under each retrieval mode.</p>
+          <div class="examples">
+            {queryExamples.map((example, index) => (
+              <details name="query-example" open={index === 0}>
+                <summary><span>{example.name}</span><q>{example.query}</q></summary>
+                <dl class="detail-metrics">
+                  {retrievalMethods.map((method, methodIndex) => (
+                    <div><dt>{method}</dt><dd>{example.ranks[methodIndex]}</dd></div>
+                  ))}
+                </dl>
+                <p>{example.note}</p>
+              </details>
+            ))}
+          </div>
+          <a class="evidence-link" href={`${project.repository}/blob/main/docs/error-analysis.md`}>Read the query-level analysis</a>
+        </section>
+      )}
+      {risk && (
+        <section aria-labelledby="monitor-heading">
+          <h2 id="monitor-heading">What you can measure before labels arrive</h2>
+          <p>The historical data span two days. The monitoring replay assumes each fraud outcome arrives 24 hours after its transaction.</p>
+          <div class="examples">
+            {monitoringExamples.map((example, index) => (
+              <details name="risk-stage" open={index === 0}>
+                <summary>{example.name}</summary>
+                <p>{example.description}</p>
+                {example.metrics && (
+                  <dl class="detail-metrics">
+                    {example.metrics.map(({ label, value }) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+                  </dl>
+                )}
+              </details>
+            ))}
+          </div>
+          <a class="evidence-link" href={`${project.repository}/blob/main/docs/progress/verified-achievements.md#monitoring`}>Read the monitoring results</a>
+        </section>
+      )}
+      <section aria-labelledby="results-heading" data-motion="section">
+        <h2 id="results-heading">What I measured</h2>
+        <p>{project.result}</p>
+        <dl class="metrics">
+          {project.metrics.map((metric) => (
+            <div><dt>{metric.label}</dt><dd>{metric.value}</dd></div>
+          ))}
+        </dl>
+      </section>
+      <section aria-labelledby="scope-heading" data-motion="section">
+        <h2 id="scope-heading">Scope</h2>
+        <p>{project.scope}</p>
+      </section>
+    </div>
+    <nav class="case-pager" aria-label="Browse case studies">
+      {nextProject && (
+        <a class="next-project" href={`${base}/projects/${nextProject.slug}/`} rel="next">
+          <span>Next project</span>
+          <strong>{nextProject.title}</strong>
+        </a>
+      )}
+      <a class="case-pager-all" href={`${base}/#projects`}>All projects</a>
+    </nav>
+  </main>
+</Base>
+
+<style>
+  .case-study {
+    max-width: 80rem;
+    margin: 0 auto;
+    padding: 1.1rem clamp(1.25rem, 5vw, 4rem) 6rem;
+    color: var(--text);
+  }
+
+  .case-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 1.25rem;
+    padding-bottom: .82rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .case-nav-actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+
+  .case-nav a, .evidence-link, .case-pager-all {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--accent);
+    text-underline-offset: 0.26em;
+  }
+
+  .evidence-link { margin-top: .55rem; }
+  .case-nav a:hover, .evidence-link:hover, .case-pager-all:hover { text-decoration-thickness: 2px; }
+  .case-nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 0.25rem; }
+
+  .case-header { padding: clamp(3.5rem, 8vw, 7.5rem) 0 clamp(2.1rem, 4.4vw, 3.65rem); }
+
+  .category {
+    margin: 0 0 0.85rem;
+    color: var(--accent);
+    font: 680 0.86rem/1.45 var(--body);
+    letter-spacing: 0.085em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    max-width: 20ch;
+    margin: 0;
+    font-family: var(--editorial);
+    font-size: clamp(2.85rem, 8.4vw, 7.15rem);
+    font-weight: 500;
+    line-height: .95;
+    letter-spacing: -.045em;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  .question {
+    max-width: 44ch;
+    margin: 1.5rem 0 0.45rem;
+    font-size: clamp(1.15rem, 3vw, 1.6rem);
+    font-weight: 650;
+    color: var(--text);
+  }
+
+  .intro { max-width: 62ch; margin: 0 0 1rem; color: var(--muted); font-size: clamp(1.02rem, 1.7vw, 1.2rem); }
+
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    padding: 0;
+    margin: 1.25rem 0 0;
+    list-style: none;
+  }
+
+  .tools li {
+    padding: 0.27rem 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: .2rem;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  .case-photo {
+    overflow: hidden;
+    aspect-ratio: 2.12;
+    border-radius: .3rem;
+    background: var(--surface);
+    margin-bottom: clamp(1.4rem, 4vw, 3rem);
+  }
+
+  .case-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .case-feature { margin-bottom: clamp(2rem, 5vw, 4.4rem); }
+
+  .case-body {
+    --case-panel: color-mix(in srgb, var(--paper) 76%, #fffaf3);
+    --case-hover: color-mix(in srgb, var(--paper) 94%, var(--rust));
+    padding: clamp(1.3rem, 5.3vw, 4.75rem);
+    border-radius: .3rem;
+    background: var(--paper);
+    color: var(--ink);
+    color-scheme: light;
+  }
+
+  .case-body section {
+    padding: clamp(1.65rem, 4vw, 2.9rem) 0;
+    border-top: 1px solid var(--paper-line);
+  }
+
+  .case-body section:first-child { padding-top: 0; border-top: 0; }
+  .case-body section:last-child { padding-bottom: 0; }
+  .case-body h2 { margin: 0 0 .86rem; font-family: var(--editorial); font-size: clamp(1.85rem, 4.4vw, 3.4rem); font-weight: 500; letter-spacing: -.04em; line-height: 1.05; }
+  .case-body p { max-width: 67ch; margin: 0 0 1rem; color: var(--paper-muted); }
+  .case-body section > p:last-child { margin-bottom: 0; }
+  .case-body .evidence-link { color: var(--rust); }
+  .case-body .evidence-link:focus-visible { outline-color: var(--rust); }
+
+  .examples {
+    display: grid;
+    gap: .65rem;
+    margin-top: 1.2rem;
+  }
+
+  details {
+    border: 1px solid var(--paper-line);
+    border-radius: .28rem;
+    background: var(--case-panel);
+  }
+
+  summary {
+    padding: .8rem 1rem;
+    border-radius: inherit;
+    color: var(--ink);
+    cursor: pointer;
+    font-weight: 680;
+  }
+
+  summary:is(:hover, :focus-visible) { color: var(--rust); background: var(--case-hover); }
+  summary::marker { color: var(--rust); }
+  summary:focus-visible { outline: 2px solid var(--rust); outline-offset: .2rem; }
+  summary q { display: inline-block; margin-inline-start: .55rem; color: var(--paper-muted); font-weight: 520; }
+  details[open] summary { border-bottom: 1px solid var(--paper-line); border-bottom-right-radius: 0; border-bottom-left-radius: 0; }
+  .examples details > p { margin: 1rem; }
+
+  .detail-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: .55rem;
+    margin: 1rem;
+  }
+
+  .detail-metrics > div { display: grid; gap: .2rem; padding: .55rem .7rem; border: 1px solid var(--paper-line); border-radius: .2rem; background: var(--paper); }
+  .detail-metrics dt { font-size: .9rem; color: var(--paper-muted); }
+  .detail-metrics dd { margin: 0; color: var(--ink); font: 650 1rem/1.5 var(--body); }
+
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 0.75rem;
+    margin: 1.5rem 0 0;
+  }
+
+  .metrics > div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0.45rem;
+    padding: 1.15rem;
+    border: 1px solid var(--paper-line);
+    border-radius: .25rem;
+    background: var(--case-panel);
+  }
+
+  .metrics dt { color: var(--paper-muted); font-size: 0.92rem; }
+
+  .metrics dd {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--editorial);
+    font-size: clamp(1.9rem, 4.5vw, 3.1rem);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .case-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .8rem 1.35rem;
+    margin-top: clamp(2.5rem, 6vw, 4.5rem);
+    padding-top: clamp(1.35rem, 4vw, 2.2rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .next-project {
+    display: grid;
+    flex: 0 1 34rem;
+    gap: .38rem;
+    padding: clamp(.95rem, 3vw, 1.45rem);
+    border: 1px solid var(--paper-line);
+    border-radius: .28rem;
+    background: var(--paper);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .next-project:is(:hover, :focus-visible) {
+    border-color: var(--rust);
+    background: color-mix(in srgb, var(--paper) 76%, #fffaf3);
+  }
+  .next-project span { color: var(--rust); font: 680 .84rem/1.4 var(--body); letter-spacing: .055em; text-transform: uppercase; }
+  .next-project strong { font: 500 clamp(1.35rem, 3vw, 2.32rem)/1.14 var(--editorial); }
+
+  @media (max-width: 590px) {
+    .case-photo { aspect-ratio: 1.42; }
+    summary q { margin-inline-start: .32rem; }
+  }
+</style>

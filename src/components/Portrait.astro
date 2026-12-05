@@ -1,0 +1,69 @@
+---
+interface Props {
+  alt?: string;
+  priority?: boolean;
+}
+
+const { alt = '', priority = false } = Astro.props;
+const src = `${import.meta.env.BASE_URL}images/dev-divyendh.webp`;
+---
+<figure class="profile-portrait">
+  <img src={src} alt={alt} width="467" height="1000" fetchpriority={priority ? 'high' : undefined} decoding="async" />
+</figure>
+
+<style>
+  .profile-portrait {
+    --portrait-side-fade: clamp(.55rem, 1.25vw, 1rem);
+    --portrait-bottom-fade: clamp(.9rem, 2.7vw, 2.1rem);
+    position: relative;
+    aspect-ratio: .91;
+    overflow: hidden;
+    margin: 0;
+    border-radius: .25rem;
+    background: #634737;
+    mask-image:
+      linear-gradient(90deg, transparent, #000 var(--portrait-side-fade), #000 calc(100% - var(--portrait-side-fade)), transparent),
+      linear-gradient(180deg, transparent, #000 3.3%, #000 calc(100% - var(--portrait-bottom-fade)), transparent),
+      var(--portrait-wipe, linear-gradient(#000, #000));
+    mask-composite: intersect;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 34%;
+    filter: saturate(.82) sepia(.11) brightness(.92);
+  }
+
+  .profile-portrait::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(174deg, #a9674014, transparent 41%, #22110a70);
+    pointer-events: none;
+    content: '';
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.portfolio-main[data-portrait-handoff]:not(:has(:focus-visible))) .profile-portrait {
+      --wipe-stop: calc(var(--portrait-reveal, 1) * 122% - 22%);
+      --portrait-wipe: linear-gradient(var(--portrait-wipe-angle, 153deg), #000 var(--wipe-stop), transparent calc(var(--wipe-stop) + 22%));
+    }
+
+    :global([data-portrait-start]) .profile-portrait { --portrait-wipe-angle: 28deg; }
+
+    :global(.portfolio-main[data-portrait-handoff]:not(:has(:focus-visible))) img {
+      scale: var(--portrait-zoom, 1);
+    }
+  }
+
+  @media (max-width: 710px) {
+    .profile-portrait { aspect-ratio: 1.22; }
+    img { object-position: 50% 28%; }
+  }
+
+  @media (max-width: 710px) and (max-height: 680px) {
+    .profile-portrait { aspect-ratio: 1.46; }
+  }
+</style>

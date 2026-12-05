@@ -1,0 +1,163 @@
+---
+const examples = [
+  {
+    name: 'Policy Q&A',
+    slug: 'policy',
+    question: 'How many weeks of paid parental leave are available?',
+    route: 'Policy retrieval',
+    check: 'Evidence threshold',
+    result: 'Eligible employees can receive up to 12 weeks of paid parental leave.',
+    source: 'DOC-001 · Parental Leave Policy',
+    sourceUrl: 'https://github.com/Dev-Divyendh/enterprise-knowledge-analytics-agent/blob/main/data/documents/DOC-001-parental-leave-policy.md#paid-parental-leave',
+    outcome: 'Answer with citations',
+  },
+  {
+    name: 'Spend analytics',
+    slug: 'analytics',
+    question: 'How much did Engineering spend on paid expense reports in 2025?',
+    route: 'Approved analytics',
+    check: 'Read-only query',
+    result: 'Four paid reports total $3,250 in the project’s synthetic dataset.',
+    outcome: 'Validated result',
+  },
+];
+---
+<section class="workflow" aria-labelledby="workflow-title" data-workflow>
+  <div class="workflow-header">
+    <div>
+      <span class="workflow-label">Interactive walkthrough</span>
+      <h2 id="workflow-title">Follow an agent request</h2>
+    </div>
+    <span class="workflow-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  </div>
+  <div class="example-switch" role="group" aria-label="Choose an example" data-example-switch hidden>
+    {examples.map((example, index) => (
+      <button type="button" data-example={example.slug} aria-pressed={index === 0} aria-controls={`example-${example.slug}`}>{example.name}</button>
+    ))}
+  </div>
+  <div class="examples">
+    {examples.map((example) => (
+      <div class="example" id={`example-${example.slug}`} data-panel={example.slug}>
+        <div class="question" data-stage>
+          <span class="node-mark" aria-hidden="true">?</span>
+          <p>{example.question}</p>
+        </div>
+        <ol class="stages">
+          <li data-stage><span>Route</span><strong>{example.route}</strong></li>
+          <li data-stage><span>Check</span><strong>{example.check}</strong></li>
+          <li data-stage><span>Return</span><strong>{example.outcome}</strong></li>
+        </ol>
+        <div class="output" data-stage>
+          <p>{example.result}</p>
+          {example.source && <a href={example.sourceUrl}>{example.source}</a>}
+        </div>
+      </div>
+    ))}
+  </div>
+  <div class="workflow-footer">
+    <span>Synthetic data · Personal project</span>
+    <button type="button" data-replay hidden>Replay</button>
+  </div>
+</section>
+<script>
+  import { animate } from 'motion/mini';
+
+  const workflow = document.querySelector<HTMLElement>('[data-workflow]');
+  const exampleSwitch = workflow?.querySelector<HTMLElement>('[data-example-switch]');
+  const buttons = [...(workflow?.querySelectorAll<HTMLButtonElement>('[data-example]') ?? [])];
+  const panels = [...(workflow?.querySelectorAll<HTMLElement>('[data-panel]') ?? [])];
+  const replay = workflow?.querySelector<HTMLButtonElement>('[data-replay]');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let animations: ReturnType<typeof animate>[] = [];
+
+  function play(panel: HTMLElement) {
+    animations.forEach((animation) => animation.cancel());
+    if (reducedMotion.matches) return;
+    const stages = [...panel.querySelectorAll<HTMLElement>('[data-stage]')];
+    animations = stages.map((stage, index) => animate(
+      stage,
+      { opacity: [.35, 1], transform: ['translateY(6px)', 'translateY(0px)'] },
+      { duration: .34, delay: index * .135, ease: 'easeOut' },
+    ));
+    const nodes = [...panel.querySelectorAll<HTMLElement>('.stages li')];
+    const styles = getComputedStyle(panel);
+    const line = styles.getPropertyValue('--line').trim();
+    const accent = styles.getPropertyValue('--accent').trim();
+    nodes.forEach((node, index) => animations.push(animate(
+      node,
+      { borderColor: [line, accent, line] },
+      { duration: .65, delay: (index + 1) * .135, ease: 'easeOut' },
+    )));
+  }
+
+  function show(slug: string, animatePanel = true) {
+    buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.example === slug)));
+    panels.forEach((panel) => {
+      panel.hidden = panel.dataset.panel !== slug;
+      if (!panel.hidden && animatePanel) play(panel);
+    });
+  }
+
+  if (exampleSwitch && replay) {
+    exampleSwitch.hidden = false;
+    replay.hidden = reducedMotion.matches;
+    show('policy', false);
+    buttons.forEach((button) => button.addEventListener('click', () => show(button.dataset.example ?? 'policy')));
+    replay.addEventListener('click', () => {
+      const active = panels.find((panel) => !panel.hidden);
+      if (active) play(active);
+    });
+    reducedMotion.addEventListener('change', () => {
+      replay.hidden = reducedMotion.matches;
+      if (reducedMotion.matches) animations.forEach((animation) => animation.cancel());
+    });
+  }
+</script>
+<style>
+  .workflow {
+    --workflow-control-line: color-mix(in srgb, var(--muted) 76%, var(--line));
+    width: 100%;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: .35rem;
+    overflow: hidden;
+  }
+  .workflow-header { display: flex; padding: clamp(1.25rem, 4vw, 2.5rem) clamp(1rem, 4vw, 2.5rem) 1.15rem; gap: .8rem; align-items: start; justify-content: space-between; }
+  .workflow-label { color: var(--accent); font: 650 .82rem/1.4 var(--body); text-transform: uppercase; letter-spacing: .085em; }
+  h2 { font-family: var(--editorial); font-size: clamp(2.05rem, 4.25vw, 3.55rem); font-weight: 500; letter-spacing: -.042em; margin-top: .3rem; }
+  .workflow-mark { display: grid; grid-template-columns: repeat(2, .36rem); gap: .24rem; margin: .25rem .06rem 0 0; }
+  .workflow-mark i { height: .36rem; background: var(--accent); border-radius: 50%; }
+  .workflow-mark i:nth-child(2) { opacity: .6; }
+  .workflow-mark i:nth-child(3) { opacity: .38; }
+  .workflow-mark i:nth-child(4) { opacity: .2; }
+  .example-switch { display: flex; flex-wrap: wrap; gap: .45rem; padding: 0 clamp(1rem, 4vw, 2.5rem) 1.12rem; }
+  .example-switch button, .workflow-footer button {
+    font-size: .84rem; font-weight: 750; cursor: pointer;
+  }
+  .example-switch button { padding: .45rem .85rem; min-height: 2.75rem; border-radius: .2rem; background: var(--surface-raised); border: 1px solid var(--workflow-control-line); color: var(--text); }
+  .example-switch button[aria-pressed="true"] { color: var(--accent-ink, #241914); border-color: var(--accent); background: var(--accent); }
+  .example-switch button:is(:hover, :focus-visible):not([aria-pressed="true"]) { color: var(--accent); border-color: var(--accent); }
+  .workflow-footer button:is(:hover, :focus-visible) { color: var(--accent); }
+  .examples { display: grid; gap: 1rem; padding: clamp(1.1rem, 3.25vw, 2rem) clamp(1rem, 4vw, 2.5rem); border-block: 1px solid var(--line); background: var(--bg); }
+  .example { display: grid; gap: .85rem; }
+  .question { display: flex; align-items: center; gap: .75rem; padding: .75rem .8rem; background: var(--surface-raised); border: 1px solid var(--line); border-radius: .2rem; }
+  .question p { color: var(--text); font-weight: 680; font-size: 1rem; }
+  .node-mark { flex: 0 0 1.5rem; text-align: center; font: 700 .88rem/1.5rem var(--mono); border: 1px solid var(--line); border-radius: 50%; color: var(--accent); }
+  .stages { position: relative; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; }
+  .stages::before { content: ''; position: absolute; height: 1px; background: var(--line); inset: 50% 10% auto; }
+  .stages li { position: relative; min-width: 0; display: grid; gap: .22rem; align-content: start; background: var(--surface); border: 1px solid var(--line); border-radius: .2rem; padding: .65rem .7rem; }
+  .stages li span { text-transform: uppercase; font: 650 .82rem/1.4 var(--body); color: var(--accent); letter-spacing: .055em; }
+  .stages li strong { font-size: .92rem; line-height: 1.35; overflow-wrap: anywhere; }
+  .output { min-height: 4.3rem; color-scheme: light; background: var(--paper); border: 1px solid var(--paper-line); border-left: 3px solid var(--rust); border-radius: .2rem; padding: .7rem .85rem; font-size: 1rem; line-height: 1.5; }
+  .output p { color: var(--ink); }
+  .output a { display: inline-block; margin-top: .28rem; color: var(--rust); font-size: .9rem; text-underline-offset: .19rem; }
+  .output a:focus-visible { outline-color: var(--rust); }
+  .workflow-footer { display: flex; align-items: center; justify-content: space-between; padding: .55rem clamp(1rem, 4vw, 2.5rem); min-height: 3.1rem; gap: .75rem; font: .84rem/1.5 var(--body); color: var(--muted); }
+  .workflow-footer button { min-height: 2.75rem; border: 0; padding: .38rem .14rem; background: transparent; text-decoration: underline; text-underline-offset: .2rem; }
+  @media (max-width: 460px) {
+    .stages { grid-template-columns: 1fr; gap: .38rem; }
+    .stages::before { width: 1px; height: auto; inset: 10% auto 10% 1rem; }
+    .stages li { grid-template-columns: 3.6rem 1fr; align-items: baseline; }
+  }
+</style>

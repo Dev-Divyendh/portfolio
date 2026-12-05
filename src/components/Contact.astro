@@ -1,0 +1,402 @@
+---
+import { profile } from '../data/profile';
+
+const channels = [
+  {
+    key: 'email', label: 'Email', hint: 'Send a note', mark: '@',
+    guidance: 'Share what you’re building, where I could help, and any timeline you have in mind.',
+  },
+  {
+    key: 'linkedin', label: 'LinkedIn', hint: 'Make an introduction', mark: 'in',
+    guidance: 'Add a line to your connection request about how you found my work or what you’d like to discuss.',
+  },
+  {
+    key: 'github', label: 'GitHub', hint: 'Explore the code', mark: '<>',
+    guidance: 'For project feedback, name the repository and share what you tried, what happened, and what you expected.',
+  },
+];
+const topics = ['Project collaboration', 'AI engineering roles', 'Research', 'Something else'];
+const emailLink = `mailto:${profile.email}`;
+const githubHandle = new URL(profile.github).pathname.split('/').filter(Boolean).at(-1);
+---
+<section id="contact" class="section contact" data-section-motion data-scroll-scene tabindex="-1" aria-labelledby="contact-heading">
+  <div class="wrap contact-layout" data-scene-frame>
+    <header class="contact-intro" data-scene-content>
+      <h2 id="contact-heading" class="section-title"><span>Get in touch<span class="heading-period" aria-hidden="true">.</span></span></h2>
+      <p>Let’s talk about AI engineering, research, or what you’re building.</p>
+    </header>
+
+    <div class="contact-workspace" data-contact-panel data-scene-content>
+      <div class="contact-sidebar" data-contact-sidebar hidden>
+        <div class="contact-tabs" data-contact-tabs role="tablist" aria-label="Contact method" aria-orientation="vertical" hidden>
+          {channels.map(({ key, label, hint, mark }) => (
+            <button
+              class="contact-tab"
+              type="button"
+              id={`contact-tab-${key}`}
+              role="tab"
+              aria-label={label}
+              aria-controls={`contact-panel-${key}`}
+              aria-selected={key === 'email' ? 'true' : 'false'}
+              tabindex={key === 'email' ? 0 : -1}
+              data-contact-tab={key}
+            >
+              <span class="channel-mark" aria-hidden="true">{mark}</span>
+              <span class="channel-label">{label}<small>{hint}</small></span>
+            </button>
+          ))}
+        </div>
+        <div class="contact-guidance">
+          <p class="guidance-heading">A good first note</p>
+          {channels.map(({ key, guidance }) => (
+            <p id={`contact-note-${key}`} class="guidance-copy" data-contact-note={key} hidden>{guidance}</p>
+          ))}
+        </div>
+      </div>
+
+      <div class="contact-views">
+        <div id="contact-panel-email" class="contact-view" data-contact-view="email">
+          <div class="panel-content">
+            <h3>Write to me</h3>
+            <div class="address-row">
+              <a class="email-address" href={emailLink}>{profile.email}</a>
+              <button class="copy-address" type="button" data-contact-copy={profile.email} hidden>Copy address</button>
+            </div>
+            <div class="composer" data-contact-compose hidden>
+              <div class="composer-field">
+                <label for="contact-topic">Topic</label>
+                <div class="topic-select">
+                  <select id="contact-topic" data-contact-topic>
+                    {topics.map((topic) => <option value={topic}>{topic}</option>)}
+                  </select>
+                </div>
+              </div>
+              <div class="composer-field">
+                <label for="contact-message">Message <span>(optional)</span></label>
+                <textarea id="contact-message" data-contact-message maxlength="1200" rows="3" placeholder="A few lines about what you have in mind"></textarea>
+              </div>
+            </div>
+            <div class="panel-actions">
+              <a class="button contact-primary" href={emailLink} data-contact-email-link>Open email draft</a>
+              <p>Review and send it in your email app.</p>
+            </div>
+            <p class="contact-status" data-contact-status role="status"></p>
+          </div>
+        </div>
+
+        <div id="contact-panel-linkedin" class="contact-view" data-contact-view="linkedin">
+          <div class="panel-content profile-content">
+            <h3>Connect on LinkedIn</h3>
+            <p>A good place for introductions and conversations about AI roles or collaborations.</p>
+            <div class="profile-preview">
+              <span class="profile-mark" aria-hidden="true">in</span>
+              <div><strong>{profile.name}</strong><span>{profile.role}</span></div>
+            </div>
+            <div class="panel-actions">
+              <a class="button contact-primary" href={profile.linkedin}>Open LinkedIn profile</a>
+            </div>
+          </div>
+        </div>
+
+        <div id="contact-panel-github" class="contact-view" data-contact-view="github">
+          <div class="panel-content profile-content">
+            <h3>Find me on GitHub</h3>
+            <p>Browse the source, or open an issue on a repository to share project feedback.</p>
+            <div class="profile-preview">
+              <span class="profile-mark" aria-hidden="true">&lt;&gt;</span>
+              <div><strong>@{githubHandle}</strong><span>Public repositories and project notes</span></div>
+            </div>
+            <div class="panel-actions">
+              <a class="button contact-primary" href={profile.github}>Open GitHub profile</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initializeContactPanel } from '../scripts/contact-panel';
+
+  const contact = document.querySelector<HTMLElement>('[data-contact-panel]');
+  if (contact) initializeContactPanel(contact);
+</script>
+
+<style>
+  .contact {
+    --contact-glow: #58362580;
+    --contact-shadow: #10080466;
+    --contact-border: #856850;
+    --contact-heading-accent: #e2a680;
+    --contact-rail: linear-gradient(145deg, #3d2920, #2b1e18 58%, #211813);
+    --contact-rail-muted: #ead4c4;
+    --contact-rail-hover: #4c3427;
+    --contact-rail-selected: #563a2c;
+    --contact-rail-selected-line: #bf8f70;
+    --contact-mark-line: #a6785e;
+    background: radial-gradient(ellipse at 12% 70%, var(--contact-glow), transparent 66%), var(--bg);
+  }
+
+  :global(:root[data-theme="light"]) .contact {
+    --contact-glow: #dcaa7740;
+    --contact-shadow: #683b1f29;
+    --contact-border: #b18c73;
+    --contact-heading-accent: #964c31;
+    --contact-rail: linear-gradient(145deg, #f3e3d1, #edd8c2 65%, #e6d0ba);
+    --contact-rail-muted: #594336;
+    --contact-rail-hover: #eed5be;
+    --contact-rail-selected: #e8cbb2;
+    --contact-rail-selected-line: #a56a4c;
+    --contact-mark-line: #92664d;
+  }
+
+  .contact-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(15.5rem, .52fr);
+    align-items: end;
+    gap: 1rem 2rem;
+    margin-bottom: clamp(1.55rem, 3.5vw, 3rem);
+  }
+
+  .contact-intro .section-title {
+    position: relative;
+    margin: 0;
+    font-size: clamp(3.65rem, 8.4vw, 7.75rem);
+  }
+
+  .contact:focus-visible .section-title > span { outline: none; }
+  .contact:focus-visible .section-title::before {
+    position: absolute;
+    inset: .18em auto auto -.12em;
+    width: 3px;
+    height: .63em;
+    border-radius: 2px;
+    background: var(--contact-heading-accent);
+    content: '';
+  }
+
+  .heading-period { color: var(--contact-heading-accent); }
+  .contact-intro p { max-width: 34ch; margin-block-end: .3rem; font-size: clamp(1rem, 1.5vw, 1.13rem); }
+
+  .contact-workspace {
+    --scene-delay: .13s;
+    display: grid;
+    min-width: 0;
+    border: 1px solid var(--contact-border);
+    border-radius: .78rem;
+    box-shadow: 0 1.4rem 4.8rem var(--contact-shadow);
+  }
+
+  .contact-workspace[data-contact-ready] { grid-template-columns: minmax(13rem, .63fr) minmax(0, 1.52fr); }
+
+  .contact-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.2rem, 2.6vw, 2rem);
+    min-inline-size: 0;
+    padding: clamp(1rem, 2.5vw, 2rem);
+    border-radius: .74rem 0 0 .74rem;
+    background: var(--contact-rail);
+  }
+
+  .contact-tabs { display: grid; gap: .58rem; min-inline-size: 0; }
+
+  .contact-guidance {
+    margin-top: auto;
+    padding: .9rem .14rem .14rem;
+    border-top: 1px solid var(--contact-border);
+  }
+
+  .guidance-heading { color: var(--accent); font: 700 .77rem/1.4 var(--body); letter-spacing: .09em; text-transform: uppercase; }
+  .guidance-copy { max-width: 32ch; margin-top: .45rem; color: var(--contact-rail-muted); font-size: .9rem; line-height: 1.55; }
+
+  .contact-tab {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: .75rem;
+    width: 100%;
+    min-height: 4.2rem;
+    padding: .64rem .74rem;
+    border: 1px solid transparent;
+    border-radius: .46rem;
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color .22s, border-color .22s, color .22s;
+  }
+
+  .contact-tab:hover { background: var(--contact-rail-hover); }
+  .contact-tab[aria-selected="true"] { border-color: var(--contact-rail-selected-line); background: var(--contact-rail-selected); }
+
+  .channel-mark {
+    display: grid;
+    place-items: center;
+    width: 2.35rem;
+    aspect-ratio: 1;
+    border: 1px solid var(--contact-mark-line);
+    border-radius: .36rem;
+    color: var(--accent);
+    font: 740 .91rem/1 var(--mono);
+    transition: color .22s, background-color .22s, border-color .22s;
+  }
+
+  .contact-tab[aria-selected="true"] .channel-mark { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+  .channel-label { font-weight: 760; line-height: 1.3; }
+  .channel-label small { display: block; margin-top: .21rem; color: var(--contact-rail-muted); font-weight: 560; font-size: .78rem; }
+
+  .contact-views {
+    color-scheme: light;
+    --focus: #813d24;
+    --contact-accent: #783e2a;
+    --muted: #59473a;
+    --text: #241914;
+    --surface: #fff7eb;
+    --surface-raised: #f4e5d4;
+    --line: #947763;
+    min-width: 0;
+    border-radius: .74rem;
+    background: radial-gradient(ellipse at 98% 0%, #fff8ed 0%, transparent 62%), #f3e9dc;
+    color: var(--text);
+  }
+
+  .contact-workspace[data-contact-ready] .contact-views { border-radius: 0 .74rem .74rem 0; }
+  .contact-view { min-width: 0; padding: clamp(1.2rem, 4.1vw, 3rem) clamp(1.2rem, 4.5vw, 3.55rem); }
+  .contact-view + .contact-view { border-top: 1px solid #d1bba8; }
+  .contact-workspace[data-contact-ready] .contact-view {
+    display: grid;
+    align-content: center;
+    min-block-size: 28rem;
+    border-top: 0;
+  }
+
+  .panel-content { min-width: 0; max-width: 38rem; width: 100%; }
+  .panel-content h3 { font: 540 clamp(2.12rem, 4vw, 3.3rem)/1 var(--editorial); letter-spacing: -.055em; margin-bottom: .75rem; }
+  .address-row { display: flex; flex-wrap: wrap; align-items: center; gap: .28rem .72rem; margin-bottom: 1.2rem; }
+  .email-address { color: var(--contact-accent); font-weight: 700; font-size: .93rem; overflow-wrap: anywhere; text-underline-offset: .2em; }
+  .copy-address {
+    min-block-size: 2.15rem;
+    padding: .22rem .55rem;
+    border: 1px solid var(--line);
+    border-radius: .32rem;
+    background: transparent;
+    color: var(--text);
+    font-size: .79rem;
+    font-weight: 750;
+    cursor: pointer;
+  }
+  .copy-address:hover { background: var(--surface-raised); border-color: var(--contact-accent); }
+  .contact-views :is(a, button, select, textarea):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+
+  .composer { display: grid; gap: .9rem; margin-bottom: 1.1rem; }
+  .composer-field { display: grid; gap: .35rem; min-width: 0; }
+  .composer-field label { font-size: .88rem; font-weight: 770; }
+  .composer-field label span { color: var(--muted); font-weight: 580; }
+  .composer-field :is(select, textarea) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: .65rem .78rem;
+    border: 1px solid var(--line);
+    border-radius: .36rem;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    line-height: 1.44;
+  }
+  .composer-field select { appearance: none; padding-inline-end: 2.4rem; cursor: pointer; }
+  .composer-field textarea { min-height: 5.6rem; resize: vertical; }
+  .composer-field textarea::placeholder { opacity: 1; color: #6d5b4e; }
+  .topic-select { position: relative; }
+  .topic-select::after {
+    position: absolute;
+    top: 50%;
+    right: .98rem;
+    width: .49rem;
+    aspect-ratio: 1;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-72%) rotate(45deg);
+    pointer-events: none;
+    content: '';
+  }
+
+  .panel-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+  .panel-actions p { color: var(--muted); font-size: .84rem; }
+  .contact-primary { padding-inline: .92rem; background: #773e2b; color: #fff9ef; border-color: #773e2b; }
+  .contact-primary:hover { background: #552a1d; border-color: #552a1d; }
+  .contact-status { margin: .48rem 0 0; color: var(--contact-accent); font-weight: 700; font-size: .84rem; }
+  .contact-status:empty { margin: 0; }
+
+  .profile-content > p { max-width: 40ch; }
+  .profile-preview {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    max-width: 32rem;
+    margin: 1.3rem 0;
+    padding: .82rem;
+    border: 1px solid #c2aa95;
+    border-radius: .48rem;
+    background: #f8eddd;
+  }
+
+  .profile-mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.8rem;
+    aspect-ratio: 1;
+    border-radius: .36rem;
+    background: #6a3a28;
+    color: #fff2e3;
+    font: 740 1rem/1 var(--mono);
+  }
+
+  .profile-preview strong { display: block; color: var(--text); line-height: 1.3; overflow-wrap: anywhere; }
+  .profile-preview strong + span { display: block; margin-top: .16rem; color: var(--muted); font-size: .85rem; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:root:not([data-scroll-motion="off"])) .contact-workspace[data-contact-ready] .contact-view:not([hidden]) .panel-content {
+      animation: contact-view-open .34s var(--motion-ease) both;
+    }
+
+    :global(:root:not([data-scroll-motion="off"])) .contact-workspace[data-contact-ready] .guidance-copy:not([hidden]) {
+      animation: contact-guidance-open .32s var(--motion-ease) both;
+    }
+
+    @keyframes contact-view-open {
+      from { opacity: .5; transform: translateY(.56rem); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes contact-guidance-open {
+      from { opacity: .64; transform: translateY(.38rem); }
+      to { opacity: 1; transform: none; }
+    }
+  }
+
+  @media (min-width: 681px) {
+    .contact { scroll-margin-top: -2.5rem; }
+  }
+
+  @media (min-width: 69rem) {
+    .composer { grid-template-columns: minmax(11rem, .81fr) minmax(0, 1.19fr); align-items: start; }
+  }
+
+  @media (max-width: 680px) {
+    .contact-intro { grid-template-columns: 1fr; }
+    .contact-workspace[data-contact-ready] { grid-template-columns: minmax(0, 1fr); }
+    .contact-sidebar { padding: .58rem; border-radius: .74rem .74rem 0 0; }
+    .contact-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
+    .contact-guidance { display: none; }
+    .contact-tab { grid-template-columns: minmax(0, 1fr); gap: .28rem; justify-items: center; min-height: 3.1rem; padding: .4rem .24rem; text-align: center; }
+    .channel-mark { width: 1.69rem; font-size: .77rem; }
+    .channel-label { font-size: .88rem; }
+    .channel-label small { display: none; }
+    .contact-workspace[data-contact-ready] .contact-view { min-block-size: 26rem; }
+    .contact-workspace[data-contact-ready] .contact-views { border-radius: 0 0 .74rem .74rem; }
+  }
+</style>

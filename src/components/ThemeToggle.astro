@@ -1,0 +1,32 @@
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" hidden>
+  <span class="theme-icon" aria-hidden="true"><span class="sun">☼</span><span class="moon">☾</span></span>
+  <span class="theme-label" data-theme-label aria-hidden="true">Light</span>
+</button>
+
+<style>
+  .theme-toggle {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: .36rem;
+    min-height: 2.4rem;
+    padding: .28rem .64rem;
+    border: 1px solid var(--control-line);
+    border-radius: .34rem;
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    font: 730 .825rem/1 var(--body);
+  }
+
+  .theme-toggle:hover { background: var(--surface-raised); border-color: var(--accent); }
+  .theme-icon { color: var(--accent); font: 1.3rem/1 system-ui, sans-serif; }
+  .moon, :global(:root[data-theme="light"]) .sun { display: none; }
+  :global(:root[data-theme="light"]) .moon { display: inline; }
+
+  @media (max-width: 690px) {
+    .theme-toggle { width: 2.4rem; padding-inline: 0; }
+    .theme-label { display: none; }
+  }
+</style>

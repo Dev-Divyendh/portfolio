@@ -1,0 +1,177 @@
+---
+import { profile } from '../data/profile';
+
+const roles = [{ ...profile.current, current: true }, ...profile.experience];
+---
+<section id="experience" class="section experience" aria-labelledby="work" tabindex="-1" data-section-motion>
+  <div class="wrap">
+    <h2 id="work" class="section-title" tabindex="-1" data-scene-frame><span data-scene-content>Work in Practice</span></h2>
+    <ol class="timeline">
+      {roles.map((role) => {
+        const current = 'current' in role;
+        return (
+          <li class:list={['role', { 'role-current': current }]} data-scene-frame data-motion={current ? 'role' : undefined}>
+            <span class="role-sweep" aria-hidden="true"></span>
+            <div class="role-meta" data-scene-content>
+              {current && <span class="role-status">Current role</span>}
+              <p class="role-dates">{role.dates}</p>
+            </div>
+            <div class="role-copy" data-scene-content>
+              <h3>{role.role}</h3>
+              <p class="role-company">{role.company}</p>
+              <p class="role-summary">{role.summary}</p>
+              {'highlights' in role && (
+                <ul class="role-highlights">
+                  {role.highlights.map((highlight) => <li>{highlight}</li>)}
+                </ul>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .experience {
+    --section-light-side: 15%;
+    --section-light: color-mix(in srgb, var(--accent) 11%, transparent);
+  }
+
+  .experience > .wrap { max-width: 72rem; }
+
+  .timeline {
+    --marker-size: .62rem;
+    --marker-column: .63rem;
+    --row-inset: clamp(2.15rem, 4vw, 3.75rem);
+    --row-padding: clamp(1.7rem, 3.2vw, 2.85rem);
+    --timeline-thread: color-mix(in srgb, var(--dim) 56%, var(--line));
+    position: relative;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .timeline::before {
+    position: absolute;
+    top: calc(var(--row-padding) + .44rem);
+    bottom: 1.9rem;
+    left: var(--marker-column);
+    width: 1px;
+    background: linear-gradient(var(--timeline-thread) 75%, transparent);
+    content: '';
+  }
+
+  .role {
+    --role-heading: var(--text);
+    --role-text: var(--muted);
+    --role-date: var(--dim);
+    --role-accent: var(--accent);
+    --role-hover: var(--surface-raised);
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(10rem, .64fr) minmax(0, 1.8fr);
+    gap: .6rem clamp(1.1rem, 5vw, 5rem);
+    align-items: start;
+    padding: var(--row-padding) clamp(.4rem, 3vw, 2.4rem) var(--row-padding) var(--row-inset);
+    border-top: 1px solid var(--line);
+  }
+
+  .role-sweep { display: none; }
+
+  .role::before, .role-current::after {
+    position: absolute;
+    top: calc(var(--row-padding) + .5rem);
+    left: var(--marker-column);
+    width: var(--marker-size);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    transform: translateX(-50%);
+    content: '';
+  }
+
+  .role::before { border: 1px solid var(--role-date); background: var(--surface); }
+  .role-current {
+    --role-heading: var(--ink);
+    --role-text: var(--paper-muted);
+    --role-date: var(--paper-muted);
+    --role-accent: var(--rust);
+    --role-hover: color-mix(in srgb, var(--paper) 94%, var(--rust));
+    margin-bottom: clamp(.9rem, 2.4vw, 1.7rem);
+    color-scheme: light;
+    border: 1px solid var(--paper-line);
+    border-radius: .32rem;
+    background-color: var(--paper);
+  }
+  .role-current::before { background: var(--role-accent); border-color: var(--role-accent); }
+  .role-current::after { border: 1px solid var(--role-accent); opacity: 0; pointer-events: none; }
+
+  .role-meta { display: flex; flex-wrap: wrap; flex-direction: column; align-items: flex-start; gap: .4rem .8rem; padding-top: .05rem; }
+  .role-dates { color: var(--role-date); font: .9rem/1.55 var(--mono); }
+  .role-status { color: var(--role-accent); font: 670 .84rem/1.65 var(--body); letter-spacing: .065em; text-transform: uppercase; }
+  .role-copy { min-width: 0; }
+  .role-copy h3 { color: var(--role-heading); font-family: var(--editorial); font-size: clamp(1.7rem, 3.1vw, 2.75rem); font-weight: 500; letter-spacing: -.04em; }
+  .role-current .role-copy h3 { font-size: clamp(2.1rem, 4.4vw, 3.6rem); }
+  .role-company { margin: .4rem 0 .8rem; color: var(--role-heading); font-weight: 720; }
+  .role-summary, .role-highlights { max-width: 64ch; color: var(--role-text); }
+  .role-highlights { padding-inline-start: 1.08rem; margin: .95rem 0 0; }
+  .role-highlights li + li { margin-top: .42rem; }
+  .role-highlights li::marker { color: var(--role-accent); }
+
+  @media (hover: hover) and (pointer: fine) {
+    .role { transition: background-color .26s ease; }
+    .role::before { transition: background-color .24s ease, border-color .24s ease, box-shadow .24s ease; }
+    .role-dates { transition: color .24s ease; }
+    .role:is(:hover, :focus-within) { background-color: var(--role-hover); }
+
+    .role:is(:hover, :focus-within)::before {
+      border-color: var(--role-accent);
+      background-color: var(--role-accent);
+      box-shadow: 0 0 .6rem color-mix(in srgb, var(--role-accent) 28%, transparent);
+    }
+
+    .role:is(:hover, :focus-within) .role-dates { color: var(--role-accent); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .role-current[data-in-view]::after {
+      animation: current-role-pulse 1.25s .22s ease-out 3 both;
+    }
+
+    @keyframes current-role-pulse {
+      from { opacity: .75; transform: translateX(-50%) scale(1); }
+      75%, to { opacity: 0; transform: translateX(-50%) scale(2.85); }
+    }
+
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .role { isolation: isolate; }
+    .role-copy { transition: translate .3s var(--motion-ease); }
+    .role:hover .role-copy { translate: .3rem; }
+    .role-sweep { display: block; position: absolute; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
+
+    .role-sweep::before {
+      position: absolute;
+      inset: 0 auto 0 0;
+      inline-size: 56%;
+      background: linear-gradient(100deg, transparent 6%, color-mix(in srgb, var(--role-accent) 9%, transparent) 48%, transparent 91%);
+      opacity: 0;
+      content: '';
+    }
+
+    .role:hover .role-sweep::before { animation: role-sweep .86s ease-out; }
+
+    @keyframes role-sweep {
+      from { opacity: 0; transform: translateX(-103%); }
+      22%, 53% { opacity: 1; }
+      to { opacity: 0; transform: translateX(181%); }
+    }
+  }
+
+  @media (max-width: 640px) {
+    .role { grid-template-columns: minmax(0, 1fr); }
+    .role-meta { flex-direction: row; align-items: baseline; }
+  }
+</style>

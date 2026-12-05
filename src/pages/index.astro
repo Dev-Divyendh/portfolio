@@ -1,0 +1,212 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Projects from '../components/Projects.astro';
+import Hero from '../components/Hero.astro';
+import Portrait from '../components/Portrait.astro';
+import Experience from '../components/Experience.astro';
+import MoreProjects from '../components/MoreProjects.astro';
+import Contact from '../components/Contact.astro';
+import { profile } from '../data/profile';
+
+const base = import.meta.env.BASE_URL;
+---
+<Base title={`${profile.name} | AI Software Engineer`} description={profile.intro}>
+  <Header />
+  <main id="main" class="portfolio-main" tabindex="-1">
+    <Hero />
+
+    <section id="about" data-section-motion data-scroll-scene tabindex="-1" class="section paper-chapter" aria-labelledby="meet-dev-heading">
+      <div class="wrap about-layout" data-scene-frame>
+        <div class="about-intro" data-scene-content>
+          <h2 id="meet-dev-heading" class="section-title"><span>Meet Dev</span></h2>
+          <div class="about-copy">
+            {profile.about.map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+        </div>
+        <div class="about-portrait-slot" data-portrait-end>
+          <Portrait />
+        </div>
+      </div>
+    </section>
+
+    <section id="education" data-section-motion data-scroll-scene tabindex="-1" class="section">
+      <div class="wrap education-layout" data-scene-frame>
+        <h2 class="section-title" data-scene-content><span>Education</span></h2>
+        <ol class="education-records" data-scene-content>
+          {profile.education.map((item) => (
+            <li id={item.id} class="education-record" tabindex="-1">
+              <div>
+                <h3>{item.school}</h3>
+                <p>{item.degree}</p>
+              </div>
+              <p class="meta">{item.dates}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section id="skills" data-section-motion data-scroll-scene tabindex="-1" class="section paper-chapter">
+      <div class="wrap skills-layout" data-scene-frame>
+        <h2 class="section-title" data-scene-content><span>The Toolkit</span></h2>
+        <div class="skills-grid" data-scene-content>
+          {profile.skills.map((group) => (
+            <div class="tool-group">
+              <h3>{group.title}</h3>
+              <ul>{group.tools.map((tool) => <li>{tool}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <Experience />
+
+    <section id="projects" data-section-motion tabindex="-1" class="section">
+      <div class="wrap">
+        <h2 class="section-title" data-scene-frame><span data-scene-content>Selected projects</span></h2>
+        <Projects />
+        <MoreProjects />
+      </div>
+    </section>
+
+    <section id="research" data-section-motion data-scroll-scene tabindex="-1" class="section paper-chapter">
+      <div class="wrap research-layout" data-scene-frame>
+        <div class="research-feature" data-scene-content>
+          <h2 class="section-title"><span>Research</span></h2>
+          <article>
+            <p class="kicker">{profile.research.venue}</p>
+            <h3>{profile.research.title}</h3>
+            <p class="research-summary">{profile.research.summary}</p>
+            <a class="button" href={profile.research.url}>Read the IEEE paper</a>
+          </article>
+        </div>
+        <figure class="editorial-image research-image" data-scene-media>
+          <img src={`${base}images/editorial-edge.webp`} alt="" width="1440" height="960" loading="lazy" decoding="async" />
+        </figure>
+      </div>
+    </section>
+
+    <Contact />
+  </main>
+  <footer>
+    <div class="wrap footer-inner">
+      <span>{profile.name}</span>
+      <a href="#home">Back to top</a>
+    </div>
+  </footer>
+</Base>
+
+<script>
+  import { createPortraitHandoff } from '../scripts/portrait-handoff';
+
+  const portfolio = document.querySelector<HTMLElement>('.portfolio-main');
+  const setPortraitMotion = portfolio ? createPortraitHandoff(portfolio) : undefined;
+  const frames = document.querySelectorAll<HTMLElement>('.portfolio-main [data-scene-frame]');
+
+  if ('IntersectionObserver' in window && frames.length) {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let enabled = false;
+
+    // Observe the stable frame while its contents move. This also works for tall cards.
+    const sceneObserver = new IntersectionObserver((entries) => {
+      if (!enabled) return;
+      for (const { target, isIntersecting, boundingClientRect, rootBounds } of entries) {
+        if (isIntersecting) {
+          const fromAbove = boundingClientRect.top < (rootBounds?.top ?? 0);
+          target.setAttribute('data-scene-entry', fromAbove ? 'up' : 'down');
+        } else {
+          target.removeAttribute('data-scene-entry');
+        }
+      }
+    }, { rootMargin: '-88px 0px -108px' });
+
+    function applySceneMotion() {
+      enabled = !reduced.matches;
+      document.documentElement.dataset.scrollMotion = enabled ? 'on' : 'off';
+      setPortraitMotion?.(enabled);
+
+      sceneObserver.disconnect();
+      sceneObserver.takeRecords();
+      frames.forEach((frame) => {
+        frame.removeAttribute('data-scene-entry');
+        if (enabled) sceneObserver.observe(frame);
+      });
+    }
+
+    reduced.addEventListener?.('change', applySceneMotion);
+    applySceneMotion();
+  }
+
+</script>
+
+<style>
+  .about-layout, .research-layout, .education-layout {
+    display: grid;
+    align-items: center;
+    gap: clamp(2rem, 5vw, 5.5rem);
+  }
+
+  .about-layout { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); grid-template-areas: 'portrait copy'; }
+  .about-intro { --scene-delay: .13s; grid-area: copy; }
+  .about-portrait-slot { grid-area: portrait; width: 100%; max-width: 27rem; }
+
+  .about-intro .section-title { margin-bottom: clamp(1.15rem, 3vw, 2.1rem); }
+  .about-copy { display: grid; gap: 1.02rem; max-width: 47ch; font-size: clamp(1.01rem, 1.45vw, 1.2rem); }
+  .about-copy p:first-child { color: var(--text); font-weight: 700; }
+  .editorial-image { min-width: 0; margin: 0; aspect-ratio: 5 / 4; background: var(--surface-raised); }
+  .editorial-image img { width: 100%; height: 100%; object-fit: cover; }
+
+  .education-layout { grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); align-items: start; }
+  .education-layout .section-title { margin: 0; }
+  .education-records { --scene-delay: .12s; list-style: none; border-block-start: 1px solid var(--line); padding: 0; margin: 0; }
+  .education-record {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .4rem 1.5rem;
+    align-items: baseline;
+    border-block-end: 1px solid var(--line);
+    padding-block: clamp(1.15rem, 3.15vw, 2.2rem);
+  }
+
+  .education-record:focus-visible { outline: 2px solid var(--accent); outline-offset: .4rem; }
+  .education-record h3 { font-family: var(--editorial); font-size: clamp(1.5rem, 3.2vw, 2.9rem); font-weight: 500; letter-spacing: -.042em; margin-bottom: .45rem; }
+  .meta { font: .82rem/1.5 var(--mono); color: var(--dim); }
+
+  .skills-layout .section-title { max-width: 14ch; }
+  .skills-grid { --scene-delay: .12s; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.65rem, 4vw, 3.65rem) clamp(1.5rem, 7vw, 6.5rem); }
+  .tool-group { min-width: 0; border-block-start: 1px solid var(--line); padding-block-start: 1.2rem; }
+  .tool-group h3 { font-family: var(--editorial); font-size: clamp(1.5rem, 2.6vw, 2.45rem); font-weight: 550; letter-spacing: -.042em; margin-bottom: 1rem; }
+  .tool-group ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; }
+  .tool-group li { max-width: 100%; border: 1px solid var(--line); padding: .15rem .5rem; font-size: .87rem; color: var(--muted); }
+
+  .research-layout { grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr); grid-template-areas: 'image copy'; }
+  .research-feature { --scene-delay: .13s; grid-area: copy; }
+  .research-feature .section-title { margin-bottom: clamp(1.3rem, 3vw, 2.6rem); }
+  .research-feature h3 { max-width: 25ch; margin: .6rem 0 .85rem; font-family: var(--editorial); font-size: clamp(1.55rem, 3.2vw, 2.9rem); font-weight: 500; letter-spacing: -.047em; }
+  .research-summary { max-width: 52ch; }
+  .research-feature .button { margin-top: 1.2rem; }
+  .research-image { grid-area: image; aspect-ratio: 6 / 5; }
+
+  .footer-inner { display: flex; justify-content: space-between; gap: 1rem; padding-block: 1.45rem; color: var(--muted); font-size: .9rem; }
+  .footer-inner a { text-underline-offset: .24em; }
+  .footer-inner a:hover { color: var(--accent); }
+
+  @media (max-width: 52rem) {
+    .research-layout, .education-layout { grid-template-columns: minmax(0, 1fr); }
+    .editorial-image { aspect-ratio: 4 / 3; }
+    .research-layout { grid-template-areas: 'copy' 'image'; }
+  }
+
+  @media (max-width: 710px) {
+    .about-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'portrait' 'copy'; gap: 1.7rem; }
+    .about-portrait-slot { max-width: min(34rem, 100% - .45rem); }
+  }
+
+  @media (max-width: 32rem) {
+    .education-record, .skills-grid { grid-template-columns: minmax(0, 1fr); }
+    .education-record { gap: .45rem; }
+    .skills-layout .section-title { max-width: 12ch; }
+  }
+</style>
